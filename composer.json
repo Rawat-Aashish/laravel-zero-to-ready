@@ -2,6 +2,7 @@
     "name": "kakarot/laravel-initial-setup",
     "description": "A package to automate Laravel localization, exception handling and API versioning",
     "type": "library",
+    "license": "MIT",
     "autoload": {
         "psr-4": {
             "Kakarot\\LaravelInitialSetup\\": "src/"
