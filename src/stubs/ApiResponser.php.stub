@@ -15,11 +15,17 @@ trait ApiResponser
         ], $code);
     }
 
-    public static function errorResponse($message, $code = 400): JsonResponse
+    public static function errorResponse($message, $code = 400, $errors = null): JsonResponse
     {
-        return response()->json([
+        $response = [
             'status' => 'error',
             'message' => $message,
-        ], $code);
+        ];
+
+        if ($errors !== null) {
+            $response['errors'] = $errors;
+        }
+
+        return response()->json($response, $code);
     }
 }

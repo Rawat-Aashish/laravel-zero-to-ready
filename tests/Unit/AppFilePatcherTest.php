@@ -31,7 +31,8 @@ class AppFilePatcherTest extends TestCase
         $this->assertSame([], $patcher->missing);
         $this->assertMatchesRegularExpression('/->withRouting\(\n        then: RouteHandler::configureApiVersioning\(\),/', $patched);
         $this->assertMatchesRegularExpression('/\$middleware\) *(: void)? \{\n        \$middleware->append\(HandleLocalization::class\);/', $patched);
-        $this->assertMatchesRegularExpression('/\$exceptions\) *(: void)? \{\n        \$exceptions->dontReport\(\[/', $patched);
+        $this->assertMatchesRegularExpression('/\$exceptions\) *(: void)? \{\n        ExceptionHandler::handleApiException\(\$exceptions\);/', $patched);
+        $this->assertStringNotContainsString('dontReport', $patched);
         $this->assertStringContainsString('ExceptionHandler::handleApiException($exceptions);', $patched);
         $this->assertStringContainsString('use App\Http\Middleware\HandleLocalization;', $patched);
         $this->assertStringContainsString('use App\Support\ExceptionHandler;', $patched);
