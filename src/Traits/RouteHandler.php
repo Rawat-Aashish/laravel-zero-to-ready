@@ -1,7 +1,5 @@
 <?php
 
-// namespace App\Traits;
-
 namespace Kakarot\LaravelInitialSetup\Traits;
 
 use Illuminate\Support\Facades\Route;
