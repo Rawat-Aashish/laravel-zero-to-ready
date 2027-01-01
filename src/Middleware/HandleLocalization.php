@@ -6,6 +6,11 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
+/**
+ * @deprecated Since 3.0, `php artisan project:setup` copies
+ *             App\Http\Middleware\HandleLocalization into the app. Run it again to switch
+ *             bootstrap/app.php to that copy. This will be removed in 4.0.
+ */
 class HandleLocalization
 {
     /**

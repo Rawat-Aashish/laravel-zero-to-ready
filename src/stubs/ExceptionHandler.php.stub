@@ -1,0 +1,50 @@
+<?php
+
+namespace App\Support;
+
+use App\Traits\ApiResponser;
+use Illuminate\Auth\AuthenticationException;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Database\QueryException;
+use Illuminate\Foundation\Configuration\Exceptions;
+use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\HttpException;
+use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+
+class ExceptionHandler
+{
+    use ApiResponser;
+
+    public static function handleApiException(Exceptions $exceptions): void
+    {
+        // Returning null lets Laravel render the exception as usual.
+        $exceptions->render(function (QueryException $e, Request $request) {
+            return static::handles($request) ? static::errorResponse($e->getMessage()) : null;
+        });
+        $exceptions->render(function (ValidationException $e, Request $request) {
+            return static::handles($request) ? static::errorResponse($e->getMessage()) : null;
+        });
+        $exceptions->render(function (ModelNotFoundException $e, Request $request) {
+            return static::handles($request) ? static::errorResponse($e->getMessage(), 404) : null;
+        });
+        $exceptions->render(function (AuthenticationException $e, Request $request) {
+            return static::handles($request) ? static::errorResponse($e->getMessage(), 401) : null;
+        });
+        $exceptions->render(function (MethodNotAllowedHttpException $e, Request $request) {
+            return static::handles($request) ? static::errorResponse($e->getMessage(), 405) : null;
+        });
+        $exceptions->render(function (NotFoundHttpException $e, Request $request) {
+            return static::handles($request) ? static::errorResponse($e->getMessage(), 404) : null;
+        });
+        $exceptions->render(function (HttpException $e, Request $request) {
+            return static::handles($request) ? static::errorResponse($e->getMessage()) : null;
+        });
+    }
+
+    private static function handles(Request $request): bool
+    {
+        return config('laravel-setup.enable_exception_handling', true) && $request->is('api/*');
+    }
+}

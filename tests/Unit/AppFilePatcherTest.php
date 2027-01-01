@@ -33,9 +33,27 @@ class AppFilePatcherTest extends TestCase
         $this->assertMatchesRegularExpression('/\$middleware\) *(: void)? \{\n        \$middleware->append\(HandleLocalization::class\);/', $patched);
         $this->assertMatchesRegularExpression('/\$exceptions\) *(: void)? \{\n        \$exceptions->dontReport\(\[/', $patched);
         $this->assertStringContainsString('ExceptionHandler::handleApiException($exceptions);', $patched);
-        $this->assertStringContainsString('use Kakarot\LaravelInitialSetup\Middleware\HandleLocalization;', $patched);
+        $this->assertStringContainsString('use App\Http\Middleware\HandleLocalization;', $patched);
+        $this->assertStringContainsString('use App\Support\ExceptionHandler;', $patched);
+        $this->assertStringContainsString('use App\Support\RouteHandler;', $patched);
 
         // Throws a ParseError if the patched file isn't valid PHP.
+        token_get_all($patched, TOKEN_PARSE);
+    }
+
+    public function test_it_points_an_app_set_up_by_an_older_version_at_the_apps_classes(): void
+    {
+        $content = file_get_contents(__DIR__.'/../fixtures/bootstrap-app/laravel-12-set-up-by-v2.stub');
+
+        $patcher = new AppFilePatcher;
+        $patched = $patcher->patch($content);
+
+        $this->assertSame([], $patcher->missing);
+        $this->assertStringNotContainsString('Kakarot', $patched);
+        foreach (['use App\Http\Middleware\HandleLocalization;', 'use App\Support\ExceptionHandler;', 'use App\Support\RouteHandler;'] as $import) {
+            $this->assertSame(1, substr_count($patched, $import), $import);
+        }
+        $this->assertSame(1, substr_count($patched, 'ExceptionHandler::handleApiException($exceptions);'));
         token_get_all($patched, TOKEN_PARSE);
     }
 

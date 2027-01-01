@@ -17,14 +17,26 @@ class AppFilePatcher
      */
     public array $missing = [];
 
+    /**
+     * The package's own classes, which versions before 3.0 wired into
+     * bootstrap/app.php, and the app's copies that replace them.
+     */
+    private const OLD_IMPORTS = [
+        'use Kakarot\LaravelInitialSetup\Middleware\HandleLocalization;' => 'use App\Http\Middleware\HandleLocalization;',
+        'use Kakarot\LaravelInitialSetup\Traits\ExceptionHandler;' => 'use App\Support\ExceptionHandler;',
+        'use Kakarot\LaravelInitialSetup\Traits\RouteHandler;' => 'use App\Support\RouteHandler;',
+    ];
+
     public function patch(string $content): string
     {
         $this->missing = [];
 
+        $content = strtr($content, self::OLD_IMPORTS);
+
         $content = $this->addImports($content, [
-            'use Kakarot\LaravelInitialSetup\Middleware\HandleLocalization;',
-            'use Kakarot\LaravelInitialSetup\Traits\ExceptionHandler;',
-            'use Kakarot\LaravelInitialSetup\Traits\RouteHandler;',
+            'use App\Http\Middleware\HandleLocalization;',
+            'use App\Support\ExceptionHandler;',
+            'use App\Support\RouteHandler;',
             'use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;',
         ]);
 

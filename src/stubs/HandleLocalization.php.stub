@@ -1,0 +1,30 @@
+<?php
+
+namespace App\Http\Middleware;
+
+use Closure;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
+
+class HandleLocalization
+{
+    /**
+     * Handle an incoming request.
+     *
+     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
+     */
+    public function handle(Request $request, Closure $next): Response
+    {
+        $locale = $request->header('X-App-Locale');
+
+        // Switch to the requested locale if it's one of the supported ones
+        if (
+            config('laravel-setup.enable_localization_middleware', true)
+            && in_array($locale, config('laravel-setup.supported_locales', ['en', 'sv']), true)
+        ) {
+            app()->setLocale($locale);
+        }
+
+        return $next($request);
+    }
+}

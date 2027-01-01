@@ -12,6 +12,11 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\QueryException;
 use Kakarot\LaravelInitialSetup\Traits\ApiResponser;
 
+/**
+ * @deprecated Since 3.0, `php artisan project:setup` copies
+ *             App\Support\ExceptionHandler into the app. Run it again to switch
+ *             bootstrap/app.php to that copy. This will be removed in 4.0.
+ */
 trait ExceptionHandler
 {
     static function handleApiException(Exceptions $exceptions)
