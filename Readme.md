@@ -59,6 +59,33 @@ The command adds these files to your app, and they're yours to change:
 
 It also wires them into `bootstrap/app.php`. Running it again keeps the files you've changed; use `php artisan project:setup --force` to overwrite them.
 
+### 🔥 API error responses
+
+Errors on `api/*` routes come back as JSON:
+
+```json
+{
+    "status": "error",
+    "message": "The email field must be a valid email address. (and 1 more error)",
+    "errors": {
+        "email": ["The email field must be a valid email address."],
+        "name": ["The name field is required."]
+    }
+}
+```
+
+- HTTP errors (404, 403, 405, 429 and so on) keep their status code and headers, such as `Retry-After`.
+- Validation errors return 422, with `errors` listing the messages for each field.
+- Unauthenticated requests return 401.
+- Database errors return 500 with `Server Error`. The real message includes the SQL and its values, so it's only shown when `APP_DEBUG` is `true`.
+
+If your app was set up before this, copy the new versions over the old ones (after saving any changes you made to them):
+
+```sh
+cp vendor/kakarot/laravel-initial-setup/src/stubs/ExceptionHandler.php.stub app/Support/ExceptionHandler.php
+cp vendor/kakarot/laravel-initial-setup/src/stubs/ApiResponser.php.stub app/Traits/ApiResponser.php
+```
+
 ### ⬆️ Upgrading from 1.x or 2.x
 
 Versions before 3.0 wired the package's own classes into `bootstrap/app.php`. They still work in 3.x, but are deprecated and will be removed in 4.0. To switch to copies your app owns:

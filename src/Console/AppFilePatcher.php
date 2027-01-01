@@ -37,7 +37,6 @@ class AppFilePatcher
             'use App\Http\Middleware\HandleLocalization;',
             'use App\Support\ExceptionHandler;',
             'use App\Support\RouteHandler;',
-            'use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;',
         ]);
 
         $content = $this->insertAfter(
@@ -62,7 +61,7 @@ class AppFilePatcher
             $content,
             'withExceptions()',
             '/->withExceptions\(function \(Exceptions \$exceptions\)(\s*:\s*void)?\s*\{/',
-            "\n        \$exceptions->dontReport([\n            MethodNotAllowedHttpException::class,\n        ]);\n        ExceptionHandler::handleApiException(\$exceptions);",
+            "\n        ExceptionHandler::handleApiException(\$exceptions);",
             'ExceptionHandler::handleApiException(',
         );
     }

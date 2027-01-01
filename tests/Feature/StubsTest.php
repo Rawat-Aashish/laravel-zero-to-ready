@@ -5,7 +5,9 @@ namespace Kakarot\LaravelInitialSetup\Tests\Feature;
 use App\Http\Middleware\HandleLocalization;
 use App\Support\ExceptionHandler;
 use Illuminate\Contracts\Debug\ExceptionHandler as ExceptionHandlerContract;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Configuration\Exceptions;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Orchestra\Testbench\TestCase;
 
@@ -67,6 +69,70 @@ class StubsTest extends TestCase
         $this->get('api/v1/missing')
             ->assertStatus(404)
             ->assertDontSee('"status":"error"', false);
+    }
+
+    public function test_http_errors_keep_their_status_code_and_headers(): void
+    {
+        $this->registerExceptionHandler();
+        Route::get('api/v1/admin', fn () => abort(403, 'Not allowed.'));
+        Route::get('api/v1/busy', fn () => abort(429, '', ['Retry-After' => '60']));
+
+        $this->get('api/v1/admin')
+            ->assertStatus(403)
+            ->assertExactJson(['status' => 'error', 'message' => 'Not allowed.']);
+
+        // An empty message falls back to the status text.
+        $this->get('api/v1/busy')
+            ->assertStatus(429)
+            ->assertHeader('Retry-After', '60')
+            ->assertExactJson(['status' => 'error', 'message' => 'Too Many Requests']);
+    }
+
+    public function test_validation_errors_return_422_with_the_errors_of_each_field(): void
+    {
+        $this->registerExceptionHandler();
+        Route::get('api/v1/users', fn () => validator(['email' => 'x'], ['email' => 'email', 'name' => 'required'])->validate());
+
+        $this->get('api/v1/users')
+            ->assertStatus(422)
+            ->assertJsonPath('status', 'error')
+            ->assertJsonValidationErrors(['email', 'name']);
+    }
+
+    public function test_database_errors_are_hidden_unless_debugging(): void
+    {
+        $this->registerExceptionHandler();
+        Route::get('api/v1/report', fn () => DB::select('select * from missing_table where secret = ?', ['abc']));
+
+        config(['app.debug' => false]);
+        $this->get('api/v1/report')
+            ->assertStatus(500)
+            ->assertExactJson(['status' => 'error', 'message' => 'Server Error']);
+
+        config(['app.debug' => true]);
+        $this->get('api/v1/report')
+            ->assertStatus(500)
+            ->assertSee('missing_table');
+    }
+
+    public function test_a_missing_model_returns_404(): void
+    {
+        $this->registerExceptionHandler();
+        Route::get('api/v1/users/{id}', fn () => throw (new ModelNotFoundException)->setModel('App\Models\User', [1]));
+
+        $this->get('api/v1/users/1')
+            ->assertStatus(404)
+            ->assertJsonPath('status', 'error');
+    }
+
+    protected function defineEnvironment($app): void
+    {
+        $app['config']->set('database.default', 'testbench');
+        $app['config']->set('database.connections.testbench', [
+            'driver' => 'sqlite',
+            'database' => ':memory:',
+            'prefix' => '',
+        ]);
     }
 
     private function registerExceptionHandler(): void

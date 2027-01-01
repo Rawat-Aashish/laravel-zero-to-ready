@@ -4,14 +4,12 @@ namespace App\Support;
 
 use App\Traits\ApiResponser;
 use Illuminate\Auth\AuthenticationException;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\HttpException;
-use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class ExceptionHandler
 {
@@ -21,25 +19,29 @@ class ExceptionHandler
     {
         // Returning null lets Laravel render the exception as usual.
         $exceptions->render(function (QueryException $e, Request $request) {
-            return static::handles($request) ? static::errorResponse($e->getMessage()) : null;
+            if (! static::handles($request)) {
+                return null;
+            }
+
+            // The message holds the SQL and its values, so only show it while debugging.
+            return static::errorResponse(config('app.debug') ? $e->getMessage() : 'Server Error', 500);
         });
         $exceptions->render(function (ValidationException $e, Request $request) {
-            return static::handles($request) ? static::errorResponse($e->getMessage()) : null;
-        });
-        $exceptions->render(function (ModelNotFoundException $e, Request $request) {
-            return static::handles($request) ? static::errorResponse($e->getMessage(), 404) : null;
+            return static::handles($request) ? static::errorResponse($e->getMessage(), $e->status, $e->errors()) : null;
         });
         $exceptions->render(function (AuthenticationException $e, Request $request) {
             return static::handles($request) ? static::errorResponse($e->getMessage(), 401) : null;
         });
-        $exceptions->render(function (MethodNotAllowedHttpException $e, Request $request) {
-            return static::handles($request) ? static::errorResponse($e->getMessage(), 405) : null;
-        });
-        $exceptions->render(function (NotFoundHttpException $e, Request $request) {
-            return static::handles($request) ? static::errorResponse($e->getMessage(), 404) : null;
-        });
+        // Covers 404 and 405 too. Laravel turns a ModelNotFoundException into a 404 before this runs.
         $exceptions->render(function (HttpException $e, Request $request) {
-            return static::handles($request) ? static::errorResponse($e->getMessage()) : null;
+            if (! static::handles($request)) {
+                return null;
+            }
+
+            $status = $e->getStatusCode();
+            $message = $e->getMessage() !== '' ? $e->getMessage() : (Response::$statusTexts[$status] ?? 'Error');
+
+            return static::errorResponse($message, $status)->withHeaders($e->getHeaders());
         });
     }
 
