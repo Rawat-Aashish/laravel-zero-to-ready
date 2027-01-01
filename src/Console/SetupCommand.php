@@ -6,16 +6,42 @@ use Illuminate\Console\Command;
 
 class SetupCommand extends Command
 {
-    protected $signature = 'project:setup';
+    protected $signature = 'project:setup
+                            {--force : Overwrite files that already exist}';
     protected $description = 'Setup project with localization, exception handling, and API versioning';
+
+    /**
+     * Copies that versions before 3.0 published into app/. They kept the
+     * package's namespace, so they were never loaded.
+     */
+    private const OLD_COPIES = [
+        'Traits/ExceptionHandler.php',
+        'Traits/RouteHandler.php',
+        'Traits/ApiResponser.php',
+        'Http/Middleware/HandleLocalization.php',
+    ];
 
     public function handle(): int
     {
-        // Step 1: Publish the package files
-        $this->call('vendor:publish', ['--tag' => 'laravel-setup', '--force' => true]);
+        $this->removeOldCopies();
+
+        // Step 1: Publish the package files, keeping the ones that already exist
+        $this->call('vendor:publish', ['--tag' => 'laravel-setup', '--force' => $this->option('force')]);
 
         // Step 2: Modify the app.php file
         return $this->modifyAppFile();
+    }
+
+    private function removeOldCopies(): void
+    {
+        foreach (self::OLD_COPIES as $file) {
+            $path = app_path($file);
+
+            if (is_file($path) && str_contains(file_get_contents($path), 'namespace Kakarot\LaravelInitialSetup\\')) {
+                unlink($path);
+                $this->line("Removed app/{$file}, an unused copy from an older version.");
+            }
+        }
     }
 
     private function modifyAppFile(): int
