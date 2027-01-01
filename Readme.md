@@ -51,6 +51,12 @@ This package is just the beginning! I plan to add more common setup features ove
 
 Found a bug or have an idea for improvement? Feel free to open an issue or submit a pull request. Let's make Laravel project setup even smoother together! 💡
 
+See [CONTRIBUTING.md](CONTRIBUTING.md) for how to run the tests and send a pull request.
+
+## 📄 License
+
+Laravel Zero to Ready is open-source software licensed under the [MIT license](LICENSE).
+
 ---
 
 Happy Coding! 🚀
