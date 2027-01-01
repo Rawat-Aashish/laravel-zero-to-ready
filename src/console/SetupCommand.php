@@ -1,21 +1,5 @@
 <?php
 
-// namespace Kakarot\LaravelInitialSetup\Console;
-
-// use Illuminate\Console\Command;
-
-// class SetupCommand extends Command
-// {
-//     protected $signature = 'project:setup';
-//     protected $description = 'Setup project with localization, exception handling, and API versioning';
-
-//     public function handle()
-//     {
-//         $this->call('vendor:publish', ['--tag' => 'laravel-setup', '--force' => true]);
-//         $this->info('Project setup completed!');
-//     }
-// }
-
 namespace Kakarot\LaravelInitialSetup\Console;
 
 use Illuminate\Console\Command;
