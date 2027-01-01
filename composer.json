@@ -4,14 +4,24 @@
     "type": "library",
     "autoload": {
         "psr-4": {
-            "Kakarot\\LaravelInitialSetup\\": "src/",
-            "Kakarot\\LaravelInitialSetup\\Traits\\": "src/Traits/",
-            "Kakarot\\LaravelInitialSetup\\Middleware\\": "src/Middleware/"
+            "Kakarot\\LaravelInitialSetup\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Kakarot\\LaravelInitialSetup\\Tests\\": "tests/"
         }
     },
     "require": {
-        "php": ">=8.2",
-        "laravel/framework": "^11.0"
+        "php": "^8.2",
+        "laravel/framework": "^11.0|^12.0|^13.0"
+    },
+    "require-dev": {
+        "orchestra/testbench": "^9.0|^10.0|^11.0",
+        "phpunit/phpunit": "^10.5|^11.0|^12.0"
+    },
+    "scripts": {
+        "test": "phpunit"
     },
     "extra": {
         "laravel": {
